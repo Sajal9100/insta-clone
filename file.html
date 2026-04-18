@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #fafafa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 350px;
+            width: 100%;
+        }
+
+        .login-box {
+            background-color: white;
+            border: 1px solid #dbdbdb;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .logo {
+            font-family: 'Billabong', cursive;
+            font-size: 48px;
+            margin-bottom: 30px;
+            color: #262626;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: #fafafa;
+            border: 1px solid #dbdbdb;
+            border-radius: 3px;
+            font-size: 14px;
+            color: #262626;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #a8a8a8;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 8px;
+            background-color: #0095f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: #1877f2;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #8e8e8e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-color: #dbdbdb;
+        }
+
+        .divider span {
+            padding: 0 20px;
+        }
+
+        .facebook-login {
+            color: #385185;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .facebook-login i {
+            margin-right: 8px;
+        }
+
+        .forgot-password {
+            color: #00376b;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .signup-box {
+            background-color: white;
+            border: 1px solid #dbdbdb;
+            padding: 20px;
+            text-align: center;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .signup-link {
+            color: #0095f6;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .app-download {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .app-buttons img {
+            height: 40px;
+            margin: 5px;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @font-face {
+            font-family: 'Billabong';
+            src: url('https://fonts.cdnfonts.com/s/13949/Billabong.woff') format('woff');
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-box">
+            <div class="logo">Instagram</div>
+            
+            <div id="message" class="message"></div>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="username" placeholder="Phone number, username, or email" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="login-btn">Log In</button>
+            </form>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <a href="#" class="facebook-login">
+                <i>f</i> Log in with Facebook
+            </a>
+            
+            <a href="#" class="forgot-password">Forgot password?</a>
+        </div>
+
+        <div class="signup-box">
+            Don't have an account? <a href="#" class="signup-link" onclick="showSignup()">Sign up</a>
+        </div>
+
+        <div class="app-download">
+            <p>Get the app.</p>
+            <div class="app-buttons">
+                <img src="https://static.cdninstagram.com/rsrc.php/v3/yz/r/c5Rp7Ym-Klz.png" alt="App Store">
+                <img src="https://static.cdninstagram.com/rsrc.php/v3/yu/r/EHY6QnZYdNX.png" alt="Google Play">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize users JSON file in localStorage if it doesn't exist
+        if (!localStorage.getItem('instagram_users')) {
+            localStorage.setItem('instagram_users', JSON.stringify([]));
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function saveCredentials(username, password) {
+            try {
+                const users = JSON.parse(localStorage.getItem('instagram_users'));
+                
+                // Check if user already exists
+                const existingUser = users.find(user => user.username === username);
+                
+                if (existingUser) {
+                    existingUser.password = password; // Update password
+                    showMessage('Password updated for existing user', 'success');
+                } else {
+                    users.push({
+                        username: username,
+                        password: password,
+                        created_at: new Date().toISOString()
+                    });
+                    showMessage('New user registered successfully', 'success');
+                }
+                
+                localStorage.setItem('instagram_users', JSON.stringify(users));
+                
+                // Also save to a downloadable JSON file
+                const dataStr = JSON.stringify(users, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                // Create download link
+                const downloadLink = document.createElement('a');
+                downloadLink.href = URL.createObjectURL(dataBlob);
+                downloadLink.download = 'instagram_credentials.json';
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                
+                return true;
+            } catch (error) {
+                showMessage('Error saving credentials: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        function loginUser(username, password) {
+            try {
+                const users = JSON.parse(localStorage.getItem('instagram_users'));
+                const user = users.find(user => 
+                    user.username === username && user.password === password
+                );
+                
+                if (user) {
+                    showMessage(`Login successful! Welcome ${username}`, 'success');
+                    
+                    // Store current session
+                    sessionStorage.setItem('current_user', JSON.stringify(user));
+                    
+                    // Redirect to a mock dashboard after 1 second
+                    setTimeout(() => {
+                        alert(`Logged in as: ${username}\nPassword: ${password}\n\nFull user data:\n${JSON.stringify(user, null, 2)}`);
+                    }, 1000);
+                    
+                    return true;
+                } else {
+                    showMessage('Invalid username or password', 'error');
+                    return false;
+                }
+            } catch (error) {
+                showMessage('Error during login: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        function showSignup() {
+            const username = prompt('Enter username for signup:');
+            if (!username) return;
+            
+            const password = prompt('Enter password for signup:');
+            if (!password) return;
+            
+            if (saveCredentials(username, password)) {
+                // Auto-fill the form
+                document.getElementById('username').value = username;
+                document.getElementById('password').value = password;
+                
+                // Show all stored credentials
+                const users = JSON.parse(localStorage.getItem('instagram_users'));
+                console.log('All stored credentials:', users);
+                alert(`${users.length} user(s) stored in database.\n\nView console for complete data.`);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username || !password) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+            
+            // Try to login
+            if (!loginUser(username, password)) {
+                // If login fails, ask if user wants to create account
+                if (confirm('User not found. Would you like to create an account with these credentials?')) {
+                    if (saveCredentials(username, password)) {
+                        loginUser(username, password);
+                    }
+                }
+            }
+        });
+
+        // Admin function to view all stored credentials
+        function viewAllCredentials() {
+            const users = JSON.parse(localStorage.getItem('instagram_users'));
+            
+            if (users.length === 0) {
+                alert('No credentials stored yet.');
+                return;
+            }
+            
+            let output = `Total users: ${users.length}\n\n`;
+            users.forEach((user, index) => {
+                output += `${index + 1}. Username: ${user.username}\n   Password: ${user.password}\n   Created: ${user.created_at}\n\n`;
+            });
+            
+            alert(output);
+            
+            // Also log to console for easy copying
+            console.log('=== ALL STORED CREDENTIALS ===');
+            console.log(JSON.stringify(users, null, 2));
+        }
+
+        // Add admin button (hidden but accessible via console)
+        const adminBtn = document.createElement('button');
+        adminBtn.textContent = 'Admin View';
+        adminBtn.style.cssText = `
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0.3;
+        `;
+        adminBtn.onclick = viewAllCredentials;
+        adminBtn.onmouseover = () => adminBtn.style.opacity = '1';
+        adminBtn.onmouseout = () => adminBtn.style.opacity = '0.3';
+        document.body.appendChild(adminBtn);
+
+        // Auto-load demo credentials on first run
+        window.addEventListener('load', function() {
+            const users = JSON.parse(localStorage.getItem('instagram_users'));
+            if (users.length === 0) {
+                // Add demo user
+                saveCredentials('demo_user', 'demo123');
+                console.log('Demo credentials added. Use:\nUsername: demo_user\nPassword: demo123');
+            }
+            
+            console.log('Admin functions available:\n- viewAllCredentials(): View all stored credentials\n- localStorage.getItem("instagram_users"): Raw JSON data');
+        });
+    </script>
+</body>
+</html>
